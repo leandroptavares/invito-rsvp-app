@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="submitCreateInviteForm" @keydown.enter.prevent>
+  <form @submit.prevent="submitCreateInviteForm" @keydown.enter="handleEnterKey">
     <div class="flex flex-col md:(w-5/10 mx-auto)">
       <p v-if="currentStep <= 6" class="text-sm mb-4">Step <span>{{ currentStep }}</span> of 6</p>
 
@@ -331,4 +331,9 @@ function createInvite() {
   });
 }
 
+function handleEnterKey(event) {
+  if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') {
+    event.preventDefault();
+  }
+}
 </script>
