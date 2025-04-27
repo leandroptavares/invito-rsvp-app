@@ -47,7 +47,6 @@ export const useInviteStore = defineStore('inviteStore', {
       }
     },
     addInvite(newInvite) {
-      // this.invites.push(newInvite);
       this.invites = [...this.invites, newInvite];
     },
     addNewGuestToInvite(token, guest) {
@@ -58,9 +57,6 @@ export const useInviteStore = defineStore('inviteStore', {
         }
 
         invite.guests.push(guest);
-        // invite.guests = [...invite.guests, guest];
-
-        // console.log('Updated invite:', invite);
       } else {
         console.log('Invite not found for token:', token);
       }

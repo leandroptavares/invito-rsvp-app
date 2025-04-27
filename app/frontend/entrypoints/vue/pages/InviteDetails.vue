@@ -15,36 +15,6 @@ const route = useRoute()
 const invite = ref(null)
 const currentUserStore = useCurrentUserStore()
 
-// Functions to check if the user is a host or guest
-// const currentUser = ref({
-//   isHost: false,
-//   isGuest: false,
-//   status: null
-// })
-
-// const checkCurrentUser = () => {
-//   const hostUser = localStorage.getItem(`invito_${route.params.token}_host_id`)
-//   const guestUser = localStorage.getItem(`invito_${route.params.token}_guest_id`)
-
-//   if (hostUser && Number(hostUser) === invite.value.host_id) {
-//     currentUser.value.isHost = true
-//   } else {
-//     currentUser.value.isHost = false
-//   }
-
-//   if (guestUser) {
-//     currentUser.value.isGuest = true
-//     getCurrentUserStatus(guestUser)
-//   } else {
-//     currentUser.value.isGuest = false
-//   }
-// }
-
-// const getCurrentUserStatus = (userId) => {
-//   const user = invite.value.guests.find(guest => guest.id === Number(userId))
-//   currentUser.value.status = user.status
-// }
-
 // Fetch the invite details using the token from the URL
 onMounted(() => {
   fetch(`/api/invites/${route.params.token}.json`)
