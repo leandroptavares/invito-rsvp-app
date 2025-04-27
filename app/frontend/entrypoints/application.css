@@ -1,0 +1,13 @@
+@layer base {
+  body {
+    @apply bg-purple-300;
+  }
+
+  input, textarea  {
+    @apply bg-purple-100 border-2 border-purple-400 rounded p-4 placeholder-purple-300 text-2xl focus:(outline-none focus:border-purple-600);
+  }
+
+  label {
+    @apply text-gray-800 text-2xl;
+  }
+}
