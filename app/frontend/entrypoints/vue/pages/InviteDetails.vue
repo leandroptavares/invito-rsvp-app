@@ -57,7 +57,7 @@ const updateMetaTags = () => {
 const baseUrl = window.location.origin;
 const inviteUrl = computed(() => {
   if (invite.value) {
-    return `${baseUrl}/invite/${invite.value.token}`;
+    return `${baseUrl}/invites/${invite.value.token}`;
   }
 });
 

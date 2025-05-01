@@ -82,11 +82,11 @@ function createGuest() {
   })
     .then((response) => response.json())
     .then((data) => {
-      // console.log('Success:', data);
+      console.log('Success:', data);
       inviteStore.addNewGuestToInvite(route.params.token, data);
+      router.go(0)
       modalStore.closeAllModals();
       localStorage.setItem(`invito_${route.params.token}_guest_id`, data.id);
-      router.go(0)
     })
     .catch((error) => {
       console.error('Error:', error);

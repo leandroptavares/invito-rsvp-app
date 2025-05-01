@@ -62,26 +62,28 @@ export const useInviteStore = defineStore('inviteStore', {
       }
     },
     getCurrentUserInvitesPerTokens() {
+      const all = [];
+      const asHost = [];
+      const asGuest = [];
+
       Object.keys(localStorage).forEach(key => {
         if (key.startsWith('invito_')) {
-          if (key.endsWith('_host_id')) {
-            const token = key.split('_')[1];
-            const invite = this.findInviteByToken(token);
-            if (invite) {
-              this.currentUserInvites.all.push(invite);
-              this.currentUserInvites.asHost.push(invite);
-            }
-          } else if (key.endsWith('_guest_id')) {
-            const token = key.split('_')[1];
-            const invite = this.findInviteByToken(token);
-            if (invite) {
-              this.currentUserInvites.all.push(invite);
-              this.currentUserInvites.asGuest.push(invite);
+          const token = key.split('_')[1];
+          const invite = this.findInviteByToken(token);
+          if (invite) {
+            all.push(invite);
+            if (key.endsWith('_host_id')) {
+              asHost.push(invite);
+            } else if (key.endsWith('_guest_id')) {
+              asGuest.push(invite);
             }
           }
         }
-      }
-      );
+      });
+
+      this.currentUserInvites.all = all;
+      this.currentUserInvites.asHost = asHost;
+      this.currentUserInvites.asGuest = asGuest;
     }
   }
 });

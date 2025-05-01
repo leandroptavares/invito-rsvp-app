@@ -49,7 +49,9 @@ export const useCurrentUserStore = defineStore('currentUserStore', {
       const guest = invite?.guests.find(guest => guest.id === Number(guestUserId));
       this.currentUser.status = guest?.status || null;
     },
-
+    setCurrentUserAsGuest() {
+        this.currentUser.isGuest = true;
+    },
     addGuestStatus(status) {
         this.currentUser.status = status;
     },
