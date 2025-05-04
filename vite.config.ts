@@ -7,7 +7,7 @@ import EnvironmentPlugin from 'vite-plugin-environment'
 
 export default defineConfig({
   build: {
-    outDir: 'dist',
+    outDir: 'public',
     emptyOutDir: true,
   },
   plugins: [
