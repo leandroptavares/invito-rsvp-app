@@ -4,6 +4,9 @@ module Api
 
     def index
       @invites = Invite.order(created_at: :desc).includes(:guests, :host)
+
+      @invites.each { |invite| invite.check_status }
+
       render json: @invites.as_json(
         include: {
           guests: { only: [ :id, :name, :email, :status ] },
@@ -15,6 +18,8 @@ module Api
     def show
       @invite = Invite.find_by!(token: params[:token])
       if @invite
+        @invite.check_status
+
         render json: @invite.as_json(
           include: { guests: { only: [ :id, :name, :email, :status ] } }
         ).merge(

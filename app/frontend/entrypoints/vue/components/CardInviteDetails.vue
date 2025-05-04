@@ -57,9 +57,18 @@
       </div>
     </BaseCard>
 
-    <div v-if="!isHost" class="sticky bottom-0 w-full p-2 block md:hidden">
-      <TheRsvpOptionButtons @chosenStatus="handleChosenStatus"/>
+    <div v-if="status === 'active'">
+      <div v-if="!isHost" class="sticky bottom-0 w-full p-2 block md:hidden">
+        <TheRsvpOptionButtons @chosenStatus="handleChosenStatus"/>
+      </div>
     </div>
+    <div v-else-if="status === 'closed'" class="sticky bottom-0 w-full p-2 block md:hidden">
+      <p class="p-2 rounded bg-purple-900 text-base text-white text-center">The RSVP is closed</p>
+    </div>
+    <div v-else-if="status === 'canceled'" class="sticky bottom-0 w-full p-2 block md:hidden">
+      <p class="p-2 rounded bg-purple-900 text-base text-white text-center">This event has been canceled by the host</p>
+    </div>
+
   </div>
 
   <!-- Desktop version -->
@@ -126,9 +135,17 @@
       </div>
       <div class="w-2/6">
         <CardImageTheme :theme/>
-        <div v-if="!isHost">
-          <TheRsvpOptionButtons @chosenStatus="handleChosenStatus"/>
-        </div>
+          <div v-if="status === 'active'">
+            <div v-if="!isHost">
+              <TheRsvpOptionButtons @chosenStatus="handleChosenStatus"/>
+            </div>
+          </div>
+          <div v-else-if="status === 'closed'">
+            <p class="p-2 rounded bg-purple-900 text-base text-white text-center m-4">The RSVP is closed</p>
+          </div>
+          <div v-else-if="status === 'canceled'">
+            <p class="p-2 rounded bg-purple-900 text-base text-white text-center m-4">This event has been canceled by the host</p>
+          </div>
       </div>
     </div>
   </div>
@@ -159,6 +176,15 @@
     </div>
   </Teleport>
   </div>
+
+  <!-- Edit invite modal mobile AND desktop -->
+  <div v-if="modalStore.modals.editInvite.isOpen" class="fixed inset-0 z-20 opacity-25" @click="modalStore.closeAllModals">
+  <Teleport to="body">
+    <div class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+      <ModalEditInvite />
+    </div>
+  </Teleport>
+  </div>
 </template>
 
 
@@ -176,6 +202,7 @@ import TheShareInviteButtons from './TheShareInviteButtons.vue';
 import ModalShareInvite from './ModalShareInvite.vue';
 import ModalAddGuestToInvite from './ModalAddGuestToInvite.vue';
 import ModalViewAllGuests from './ModalViewAllGuests.vue';
+import ModalEditInvite from './ModalEditInvite.vue';
 
 const route = useRoute();
 const modalStore = useModalStore();
@@ -184,9 +211,8 @@ const currentUserStore = useCurrentUserStore();
 const chosenStatus = ref(null);
 
 const props = defineProps({
-  // currentUser: Object,
   hostName: String,
-  // guests: Array,
+  status: String,
   title: String,
   locationName: String,
   locationAddress: String,

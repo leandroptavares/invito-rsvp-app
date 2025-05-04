@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_12_081003) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_01_143224) do
   create_table "guests", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -40,6 +40,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_12_081003) do
     t.string "location_address"
     t.string "theme"
     t.integer "host_id", null: false
+    t.integer "status", default: 0, null: false
     t.index ["host_id"], name: "index_invites_on_host_id"
     t.index ["token"], name: "index_invites_on_token", unique: true
   end
