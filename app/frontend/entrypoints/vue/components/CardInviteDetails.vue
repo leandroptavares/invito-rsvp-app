@@ -176,15 +176,6 @@
     </div>
   </Teleport>
   </div>
-
-  <!-- Edit invite modal mobile AND desktop -->
-  <div v-if="modalStore.modals.editInvite.isOpen" class="fixed inset-0 z-20 opacity-25" @click="modalStore.closeAllModals">
-  <Teleport to="body">
-    <div class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
-      <ModalEditInvite />
-    </div>
-  </Teleport>
-  </div>
 </template>
 
 
@@ -202,7 +193,6 @@ import TheShareInviteButtons from './TheShareInviteButtons.vue';
 import ModalShareInvite from './ModalShareInvite.vue';
 import ModalAddGuestToInvite from './ModalAddGuestToInvite.vue';
 import ModalViewAllGuests from './ModalViewAllGuests.vue';
-import ModalEditInvite from './ModalEditInvite.vue';
 
 const route = useRoute();
 const modalStore = useModalStore();
