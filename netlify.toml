@@ -1,0 +1,9 @@
+[build]
+  publish = "public"
+  command = "yarn build"
+
+[[redirects]]
+  from = "/*"
+  to = "/"
+  status = 200
+  force = true
