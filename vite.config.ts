@@ -7,7 +7,7 @@ import EnvironmentPlugin from 'vite-plugin-environment'
 
 export default defineConfig({
   build: {
-    outDir: 'public/vite',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   plugins: [
@@ -16,7 +16,7 @@ export default defineConfig({
     ViteRails(),
     EnvironmentPlugin(['VITE_GOOGLE_API_KEY']),
     WindiCSS({
-      root: new URL('.', import.meta.url).pathname,
+      root: __dirname,
       scan: {
         dirs: ['app/views', 'app/frontend'],
         fileExtensions: ['erb', 'haml', 'html', 'vue', 'js', 'ts', 'jsx', 'tsx'],
