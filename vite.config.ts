@@ -6,6 +6,10 @@ import WindiCSS from 'vite-plugin-windicss'
 import EnvironmentPlugin from 'vite-plugin-environment'
 
 export default defineConfig({
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+  },
   plugins: [
     // RubyPlugin(),
     vue(),
