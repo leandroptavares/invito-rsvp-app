@@ -1,6 +1,6 @@
 <template>
   <div v-if="invite" class="flex flex-col">
-    <CardInviteDetails :hostName="invite.host_name" :title="invite.title" :startDate="invite.start_date" :endDate="invite.end_date" :locationName="invite.location_name" :locationAddress="invite.location_address" :details="invite.details" :theme="invite.theme" :shareInvite="shareInvite" @update:themeUrl="handleThemeUrl" :txtCopyToClipboard="txtCopyToClipboard"/>
+    <CardInviteDetails :hostName="invite.host_name" :title="invite.title" :status="invite.status ":startDate="invite.start_date" :endDate="invite.end_date" :locationName="invite.location_name" :locationAddress="invite.location_address" :details="invite.details" :theme="invite.theme" :shareInvite="shareInvite" @update:themeUrl="handleThemeUrl" :txtCopyToClipboard="txtCopyToClipboard"/>
   </div>
 </template>
 

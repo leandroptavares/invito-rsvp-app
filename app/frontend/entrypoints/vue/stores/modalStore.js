@@ -6,6 +6,7 @@ export const useModalStore = defineStore('modalStore', {
       shareInvite: { isOpen: false },
       addGuestToInvite: { isOpen: false },
       viewAllGuests: { isOpen: false },
+      editInvite: { isOpen: false },
     },
   }),
   getters: {

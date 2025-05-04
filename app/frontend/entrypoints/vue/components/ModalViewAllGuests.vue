@@ -41,9 +41,9 @@
     <BaseCard class="max-h-[50vh] overflow-y-auto pr-2">
     <div v-if="filteredGuests.length > 0">
       <ul>
-        <li v-for="guest in filteredGuests" :key="guest.id" class="py-2">
+        <li v-for="guest, index in filteredGuests" :key="guest.id" class="py-2">
           <div class="flex items-center space-x-4">
-            <div class="w-10 h-10 text-white rounded-full flex items-center justify-center bg-purple-700">
+            <div class="w-10 h-10 text-white rounded-full flex items-center justify-center" :class="randomBgColor[index % randomBgColor.length]">
               <p class="text-base">{{ guest.name[0].toUpperCase() }}</p>
             </div>
             <span>{{ guest.name }}</span>
@@ -90,6 +90,19 @@ const guestsNo = computed(() => {
 });
 const guestsMaybe = computed(() => {
   return props.guests.filter(guest => guest.status === 'maybe');
+});
+
+const randomBgColor = computed(() => {
+  const colors = [
+  'bg-purple-600',
+  'bg-blue-600',
+  'bg-green-600',
+  'bg-red-600',
+  'bg-yellow-600',
+  'bg-pink-600'
+];
+
+  return colors;
 });
 
 </script>

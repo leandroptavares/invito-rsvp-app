@@ -3,13 +3,14 @@
     <div class="border-1 border-gray-600 rounded-full p-3 flex flex-col items-center justify-center cursor-pointer" @click="modalStore.openModal('shareInvite')">
       <font-awesome-icon icon="fa-solid fa-share" />
     </div>
-    <font-awesome-icon icon="fa-solid fa-ellipsis" class="cursor-pointer" />
   </div>
 </template>
 
 <script setup>
 import { useModalStore } from '../stores/modalStore';
+import { useCurrentUserStore } from '../stores/currentUserStore';
 
 const modalStore = useModalStore();
+const currentUserStore = useCurrentUserStore();
 
 </script>
