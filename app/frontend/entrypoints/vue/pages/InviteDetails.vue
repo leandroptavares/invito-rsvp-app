@@ -23,7 +23,6 @@ onMounted(() => {
       // console.log('Fetched invite data:', data)
       invite.value = data
       currentUserStore.checkCurrentUser(route)
-      updateMetaTags()
     })
     .catch(error => console.error('Error fetching invite:', error))
 })
@@ -33,25 +32,35 @@ onBeforeUnmount(() => {
 })
 
 // Function and ref to handle the theme URL
-const InvitethemeImageUrl = ref(null);
+const InviteThemeImageUrl = ref(null);
 
 const handleThemeUrl = (themeUrl) => {
-  InvitethemeImageUrl.value = themeUrl;
+  InviteThemeImageUrl.value = themeUrl;
 };
 
-// Function to update the meta tags for SEO
-const updateMetaTags = () => {
-  useHead({
-    title: `You're invited: ${invite.value.title}`,
+// Track meta tags in a computed during setup
+const headData = computed(() => {
+  if (!invite.value) return null
+
+  const imageUrl = InviteThemeImageUrl.value
+    ? `${window.location.origin}${InviteThemeImageUrl.value}`
+    : `${window.location.origin}/images/purple_theme.jpg`
+
+  return {
     meta: [
       { name: 'description', content: invite.value.details },
       { property: 'og:title', content: `You're invited: ${invite.value.title}` },
       { property: 'og:description', content: invite.value.details },
-      { property: 'og:image', content: InvitethemeImageUrl.value || '/images/purple_theme.jpg' },
-      { property: 'og:url', content: `${window.location.origin}/invite/${invite.value.token}` }
+      { property: 'og:image', content: imageUrl },
+      { property: 'og:url', content: `${window.location.origin}/invites/${invite.value.token}` }
     ]
-  });
-};
+  }
+})
+
+// Apply head tags *immediately in setup*, reactively
+useHead(headData)
+
+
 
 // Share invite functions
 const baseUrl = window.location.origin;
@@ -75,8 +84,6 @@ const shareInvite = (actionType) => {
 };
 
 const shareInviteOnWhatsApp = () => {
-  // console.log('Sharing invite on WPP:', inviteUrl.value);
-
   const message = encodeURIComponent(`You're invited to ${invite.value.title}! \nInfo & RSVP here: ${inviteUrl.value}`);
 
   const whatsappUrl = `https://web.whatsapp.com/send?text=${message}`;
@@ -89,7 +96,6 @@ const txtCopyToClipboard = ref('Copy link');
 const copyInviteLink = () => {
   navigator.clipboard.writeText(inviteUrl.value)
     .then(() => {
-      // console.log('Invite link copied to clipboard:', inviteUrl.value);
     })
     .catch(err => {
       console.error('Failed to copy invite link:', err);
