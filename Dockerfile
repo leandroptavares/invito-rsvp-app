@@ -8,7 +8,7 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
-# Clean apt lists and install base packages
+# Install system dependencies including Node.js and npm
 RUN rm -rf /var/lib/apt/lists/* && \
     apt-get update -qq && \
     apt-get install --no-install-recommends -y \
@@ -20,12 +20,12 @@ RUN rm -rf /var/lib/apt/lists/* && \
     git \
     libyaml-dev \
     pkg-config \
-    ca-certificates && \
+    nodejs \
+    npm && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
 
 # Set production environment
 ENV RAILS_ENV="production" \
-    NODE_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development"
@@ -33,45 +33,37 @@ ENV RAILS_ENV="production" \
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
-# Install Node.js and npm (needed for Vite)
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
-    apt-get install -y nodejs && \
-    npm install --global npm && \
-    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
-
 # Install application gems
 COPY Gemfile Gemfile.lock ./
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
 
+# Install frontend dependencies (npm install)
+COPY package.json package-lock.json ./
+RUN npm install && \
+    npm run build && \
+    bundle exec rake assets:precompile
+
 # Copy application code
 COPY . .
 
-# Install JS dependencies and build Vite assets
-RUN npm install && \
-    npm run build
+# Precompile bootsnap code for faster boot times
+RUN bundle exec bootsnap precompile app/ lib/
 
-# Precompile Ruby app code
-RUN bundle exec bootsnap precompile app/ lib/ && \
-    bundle exec rake assets:precompile
-
-# Final stage for production image
+# Final stage for app image
 FROM base
 
-# Install minimal Node (for runtime Vite shims, optional)
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
-    apt-get install -y nodejs && \
-    npm install --global npm && \
-    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
-
-# Copy built artifacts
+# Copy built artifacts: gems, application, and assets
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
 
-# Fix permissions
-RUN chown -R root:root /rails && chmod -R 755 /rails && \
-    groupadd --system --gid 1000 rails && \
+# Fix permissions after copying the application code
+RUN chown -R root:root /rails && \
+    chmod -R 755 /rails
+
+# Run and own only the runtime files as a non-root user for security
+RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
     chown -R rails:rails db log storage tmp
 
@@ -80,6 +72,6 @@ USER 1000:1000
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# Start server via Thruster by default, can be overridden at runtime
+# Start server via Thruster by default, this can be overwritten at runtime
 EXPOSE 80
 CMD ["./bin/thrust", "./bin/rails", "server"]
