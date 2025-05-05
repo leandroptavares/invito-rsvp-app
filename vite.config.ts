@@ -16,7 +16,7 @@ export default defineConfig({
     ViteRails(),
     EnvironmentPlugin(['VITE_GOOGLE_API_KEY']),
     WindiCSS({
-      root: __dirname,
+      root: new URL('.', import.meta.url).pathname,
       scan: {
         dirs: ['app/views', 'app/frontend'],
         fileExtensions: ['erb', 'haml', 'html', 'vue', 'js', 'ts', 'jsx', 'tsx'],
