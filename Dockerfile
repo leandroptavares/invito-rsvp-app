@@ -11,17 +11,33 @@ WORKDIR /rails
 # Clean apt lists and install base packages
 RUN rm -rf /var/lib/apt/lists/* && \
     apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips sqlite3 build-essential git libyaml-dev pkg-config && \
+    apt-get install --no-install-recommends -y \
+    curl \
+    libjemalloc2 \
+    libvips \
+    sqlite3 \
+    build-essential \
+    git \
+    libyaml-dev \
+    pkg-config \
+    ca-certificates && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
 
 # Set production environment
 ENV RAILS_ENV="production" \
+    NODE_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
+
+# Install Node.js and npm (needed for Vite)
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install --global npm && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
@@ -32,22 +48,30 @@ RUN bundle install && \
 # Copy application code
 COPY . .
 
-# Precompile bootsnap code for faster boot times
-RUN bundle exec bootsnap precompile app/ lib/
+# Install JS dependencies and build Vite assets
+RUN npm install && \
+    npm run build
 
-# Final stage for app image
+# Precompile Ruby app code
+RUN bundle exec bootsnap precompile app/ lib/ && \
+    bundle exec rake assets:precompile
+
+# Final stage for production image
 FROM base
 
-# Copy built artifacts: gems, application
+# Install minimal Node (for runtime Vite shims, optional)
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install --global npm && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
+
+# Copy built artifacts
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
 
-# Fix permissions after copying the application code
-RUN chown -R root:root /rails && \
-    chmod -R 755 /rails
-
-# Run and own only the runtime files as a non-root user for security
-RUN groupadd --system --gid 1000 rails && \
+# Fix permissions
+RUN chown -R root:root /rails && chmod -R 755 /rails && \
+    groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
     chown -R rails:rails db log storage tmp
 
@@ -56,6 +80,6 @@ USER 1000:1000
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# Start server via Thruster by default, this can be overwritten at runtime
+# Start server via Thruster by default, can be overridden at runtime
 EXPOSE 80
 CMD ["./bin/thrust", "./bin/rails", "server"]
