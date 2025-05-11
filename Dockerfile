@@ -1,25 +1,28 @@
-# Dockerfile
+FROM ruby:3.2
 
-FROM ruby:3.3
-
-# Install dependencies
-RUN apt-get update -qq && apt-get install -y nodejs npm yarn build-essential libpq-dev
+# Install system packages
+RUN apt-get update -qq && apt-get install -y \
+  build-essential libpq-dev nodejs yarn
 
 # Set working directory
 WORKDIR /app
 
-# Copy Gemfiles and install
-COPY Gemfile* ./
-RUN gem install bundler -v 2.5.21
+# Copy Gem and Yarn files before app source to cache dependencies
+COPY Gemfile Gemfile.lock ./
 RUN bundle install
+
+COPY package.json yarn.lock ./
+RUN yarn install
 
 # Copy rest of the app
 COPY . .
 
 # Precompile assets
-RUN yarn install --frozen-lockfile
-RUN RAILS_ENV=production bundle exec rails assets:precompile
+RUN bundle exec rails assets:precompile
 
-# Expose port and run server
-EXPOSE 3000
-CMD ["bundle", "exec", "puma", "-C", "config/puma.rb"]
+# Expose port Railway uses
+ENV PORT=8080
+EXPOSE 8080
+
+# Start Puma/Rails
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0", "-p", "8080"]
