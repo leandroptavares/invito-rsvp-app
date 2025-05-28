@@ -1,24 +1,12 @@
-# README
+# RSVP Web Application
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+This is a side project: a RSVP web application built using Vue.js for the frontend and Ruby on Rails for the backend.
 
-Things you may want to cover:
+## Goal
+The primary goal of this project was to gain hands-on experience with integrating a modern frontend framework (Vue.js) into a Ruby on Rails application. It served as a practical exercise in building a small, full-stack web app.
 
-* Ruby version
+## Tech Stack
+- Frontend: Vue.js
+- Backend: Ruby on Rails
 
-* System dependencies
 
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
